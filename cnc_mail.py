@@ -12,7 +12,7 @@ from pdf2image import convert_from_path
 
 # ========== CONFIG ==========
 
-EXCEL_FILE = r"C:\Users\THAAGAM\Desktop\Bulk_email_send\non compliant (1).xlsx"
+EXCEL_FILE = r"C:\Users\THAAGAM\Desktop\Bulk_email_send\karthee.xlsx"
 DOCX_TEMPLATE = r"C:\Users\THAAGAM\Desktop\Bulk_email_send\Final Oppurtunity.docx"
 LIBREOFFICE_PATH = r"C:\Program Files\LibreOffice\program\soffice.exe"
 POPPLER_PATH = r"C:\Users\THAAGAM\Pictures\Release-24.08.0-0\poppler-24.08.0\Library\bin"
@@ -165,7 +165,7 @@ sent_count = len(history["sent_emails"])
 fail_count = len(history["failed_emails"])
 skipped_count = 0
 
-print(f"📊 Email Campaign Status:")
+print(f"Email Campaign Status:")
 print(f"   Total emails to send: {total_emails}")
 print(f"   Already sent: {sent_count}")
 print(f"   Previously failed: {fail_count}")
@@ -182,7 +182,7 @@ for index, row in df.iterrows():
     pdf_path = os.path.join(PDF_OUTPUT, f"{safe_name}.pdf")
     img_path = os.path.join(IMG_OUTPUT, f"{safe_name}.png")
 
-    print(f"📨 Processing [{index+1}/{total_emails}]: {company_name} → {to_email}")
+    print(f"Processing [{index+1}/{total_emails}]: {company_name} -> {to_email}")
     
     try:
         customize_docx(DOCX_TEMPLATE, docx_path, company_name)
@@ -193,13 +193,13 @@ for index, row in df.iterrows():
 
         # Log successful send
         log_entry = log_email_attempt(history, company_name, to_email, "sent")
-        print(f"✅ Sent to {to_email} at {log_entry['timestamp']}")
+        print(f"[OK] Sent to {to_email} at {log_entry['timestamp']}")
         sent_count += 1
         
     except Exception as e:
         # Log failed attempt
         log_entry = log_email_attempt(history, company_name, to_email, "failed", str(e))
-        print(f"❌ Failed for {to_email}: {e}")
+        print(f"[FAIL] Failed for {to_email}: {e}")
         print(f"   Error logged at {log_entry['timestamp']}")
         fail_count += 1
     
@@ -210,24 +210,24 @@ for index, row in df.iterrows():
 # ========== SUMMARY ==========
 
 print("\n" + "=" * 60)
-print("📬 FINAL SUMMARY")
+print("FINAL SUMMARY")
 print("=" * 60)
-print(f"📊 Total emails in list: {total_emails}")
-print(f"✅ Successfully sent: {sent_count}")
-print(f"❌ Failed to send: {fail_count}")
-print(f"⏭️  Skipped (already sent): {skipped_count}")
-print(f"📈 Success rate: {(sent_count/(sent_count+fail_count)*100):.1f}%" if (sent_count+fail_count) > 0 else "📈 Success rate: N/A")
-print(f"⏰ Session duration: {datetime.now().isoformat()} - {history['session_start']}")
-print(f"💾 History saved to: {HISTORY_FILE}")
+print(f"Total emails in list: {total_emails}")
+print(f"Successfully sent: {sent_count}")
+print(f"Failed to send: {fail_count}")
+print(f"Skipped (already sent): {skipped_count}")
+print(f"Success rate: {(sent_count/(sent_count+fail_count)*100):.1f}%" if (sent_count+fail_count) > 0 else "Success rate: N/A")
+print(f"Session duration: {datetime.now().isoformat()} - {history['session_start']}")
+print(f"History saved to: {HISTORY_FILE}")
 
 if fail_count > 0:
-    print(f"\n⚠️  {fail_count} emails failed. Check {HISTORY_FILE} for details.")
+    print(f"\n[WARNING] {fail_count} emails failed. Check {HISTORY_FILE} for details.")
     print("   You can re-run this script to retry failed emails.")
 
 if sent_count == total_emails:
-    print("\n🎉 All emails sent successfully!")
+    print("\nAll emails sent successfully!")
 elif sent_count + skipped_count == total_emails:
-    print("\n✨ Campaign completed! All emails were already sent.")
+    print("\nCampaign completed! All emails were already sent.")
 else:
-    print(f"\n🔄 Campaign incomplete. {total_emails - sent_count} emails remaining.")
+    print(f"\nCampaign incomplete. {total_emails - sent_count} emails remaining.")
     print("   Re-run the script to continue from where it left off.")
